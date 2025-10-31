@@ -91,3 +91,20 @@ java -jar build/libs/eventbus-0.0.1-SNAPSHOT.jar
 - `GET /api/v1/rules/{id}` - 특정 규칙 조회
 - `PUT /api/v1/rules/{id}` - 규칙 수정
 - `DELETE /api/v1/rules/{id}` - 규칙 삭제
+
+### 호출 예시
+
+```bash
+curl -X POST http://localhost:8080/api/v1/events/publish \
+  -H "Content-Type: application/json" \
+  -H "X-Event-Bus: orders" \
+  -d '{
+    "source": "order-service",
+    "type": "order.created",
+    "data": {
+      "order_id": "ORD-123",
+      "amount": 150.00,
+      "customer_id": "CUST-456"
+    }
+  }'
+```
