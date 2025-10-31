@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: cloudevents-hub
+
+  # H2 Database
+  datasource:
+    url: jdbc:h2:mem:cloudevents;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+        show_sql: true
+    defer-datasource-initialization: true
+
+  # Jackson
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Seoul
+
+  # JPA Auditing
+  jpa-auditing:
+    enabled: true
+
+# Server
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: never
+
+# Async
+spring-async:
+  core-pool-size: 5
+  max-pool-size: 10
+  queue-capacity: 100
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      httpTarget:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60000
+        permitted-number-of-calls-in-half-open-state: 3
+
+  retry:
+    instances:
+      eventDelivery:
+        max-attempts: 3
+        wait-duration: 1000
+        exponential-backoff-multiplier: 2
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.nhn.eventbus: DEBUG
+    org.springframework: WARN
+    org.hibernate: WARN
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
